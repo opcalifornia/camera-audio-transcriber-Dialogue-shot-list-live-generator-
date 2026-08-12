@@ -1,0 +1,13 @@
+// Shared build settings for Debug and Release.
+//
+// Default Deepgram model — override in Secrets.xcconfig if you want a
+// different one without touching this committed file.
+DEEPGRAM_MODEL = nova-3
+
+// Pulls in your local, gitignored API key. This #include is intentionally
+// NOT optional (no "?"): if Config/Secrets.xcconfig doesn't exist, the build
+// fails immediately with a clear "file not found" error instead of silently
+// compiling an app whose Deepgram key is blank and only failing at runtime
+// in the field. Copy Config/Secrets.example.xcconfig to Config/Secrets.xcconfig
+// and fill in DEEPGRAM_API_KEY before your first build.
+#include "Secrets.xcconfig"

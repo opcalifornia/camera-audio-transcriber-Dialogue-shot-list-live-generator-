@@ -1,0 +1,22 @@
+# Secrets — never commit real API keys
+LiveShotList/Config/Secrets.xcconfig
+
+# XcodeGen-generated project + Info.plist (regenerate with `xcodegen generate`)
+LiveShotList/LiveShotList.xcodeproj/
+LiveShotList/LiveShotList/Generated/
+
+# Xcode / Swift build artifacts
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+.build/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# macOS
+.DS_Store

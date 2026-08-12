@@ -1,0 +1,101 @@
+# XcodeGen project spec. This is the source of truth for the Xcode project —
+# the .xcodeproj itself is generated, not hand-edited or committed (see .gitignore).
+#
+# One-time setup on your Mac:
+#   brew install xcodegen
+#   cd LiveShotList
+#   cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig   # then fill in your Deepgram key
+#   xcodegen generate
+#   open LiveShotList.xcodeproj
+#
+# Re-run `xcodegen generate` any time you add/remove/rename a source file —
+# XcodeGen picks up everything under LiveShotList/LiveShotList automatically,
+# so you never hand-edit project file references.
+
+name: LiveShotList
+
+options:
+  bundleIdPrefix: com.opcalifornia
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  # We supply our own Info.plist entries below rather than a template Info.plist
+  # file, so XcodeGen generates the whole thing — one less hand-authored plist
+  # to get wrong without a compiler to catch it.
+  generateEmptyDirectories: false
+
+configs:
+  Debug: debug
+  Release: release
+
+targets:
+  LiveShotList:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+
+    sources:
+      - path: LiveShotList
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.opcalifornia.liveshotlist
+        PRODUCT_NAME: Live Shot List
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"           # iPhone only
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: true
+        # Deliberately NOT opting into Swift 6 / strict concurrency checking:
+        # this code can't be compiled in this environment to iterate against
+        # the checker, so minimal-mode (Swift 5 default) keeps the actual
+        # first build on your Mac from being buried in concurrency errors
+        # unrelated to the audio pipeline itself. Worth revisiting once it
+        # builds cleanly.
+      configs:
+        Debug:
+          xcconfig: Config/Base.xcconfig
+        Release:
+          xcconfig: Config/Base.xcconfig
+
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: "Live Shot List"
+        # SwiftUI App lifecycle provides a plain system launch screen with an
+        # empty UILaunchScreen dict — no storyboard file needed.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+        # REQUIRED for any microphone access. iOS will refuse to prompt for
+        # mic permission at all without this string — the request just fails.
+        NSMicrophoneUsageDescription: >-
+          Live Shot List needs microphone access to capture and transcribe
+          dialogue from your selected audio input (e.g. a DJI Mic 2
+          transmitter paired over Bluetooth) during a live recording session.
+        # THE key that lets AVAudioEngine keep running (and the WebSocket
+        # stream stay connected) while the app is backgrounded or the screen
+        # is locked. Without this, iOS suspends the app within seconds of
+        # backgrounding and the session silently stops recording.
+        UIBackgroundModes:
+          - audio
+        # We only use standard TLS (wss:// to Deepgram) — no proprietary
+        # encryption — so this skips the App Store Connect export-compliance
+        # prompt on upload.
+        ITSAppUsesNonExemptEncryption: false
+        # Injected from Config/Secrets.xcconfig via build-setting substitution.
+        # See Config/Base.xcconfig and Support/Config.swift.
+        DEEPGRAM_API_KEY: "$(DEEPGRAM_API_KEY)"
+        DEEPGRAM_MODEL: "$(DEEPGRAM_MODEL)"
+
+schemes:
+  LiveShotList:
+    build:
+      targets:
+        LiveShotList: all
+    run:
+      config: Debug
+    archive:
+      config: Release
